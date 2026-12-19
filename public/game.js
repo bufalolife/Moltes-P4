@@ -7,7 +7,6 @@ const game = $("game");
 const boardEl = $("board");
 
 let myPlayer = 0;
-let currentState = null;
 let previousBoard = null;
 let previousWinner = 0;
 
@@ -16,7 +15,6 @@ function showLobby(message = "") {
   game.classList.add("hidden");
   $("lobbyMessage").textContent = message;
   myPlayer = 0;
-  currentState = null;
   previousBoard = null;
   previousWinner = 0;
 }
@@ -52,7 +50,7 @@ function joinRoom() {
     name: nameValue()
   }, result => {
     if (!result.ok) {
-      $("lobbyMessage").textContent = result.error;
+      $("lobbyMessage").textContent = result.error || "Erreur.";
       return;
     }
     enterGame(result);
@@ -75,13 +73,17 @@ $("copyBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("roomLabel").textContent);
     $("copyBtn").textContent = "Code copié !";
-    setTimeout(() => $("copyBtn").textContent = "Copier le code", 1500);
+    setTimeout(() => {
+      $("copyBtn").textContent = "Copier le code";
+    }, 1500);
   } catch {
     $("copyBtn").textContent = "Code : " + $("roomLabel").textContent;
   }
 });
 
-$("restartBtn").addEventListener("click", () => socket.emit("restart"));
+$("restartBtn").addEventListener("click", () => {
+  socket.emit("restart");
+});
 
 $("leaveBtn").addEventListener("click", () => {
   socket.emit("leave-room");
@@ -119,9 +121,8 @@ function getWinningCells(board, player) {
 function launchConfetti() {
   const layer = document.createElement("div");
   layer.className = "confetti-layer";
-  layer.setAttribute("aria-hidden", "true");
 
-  const colors = ["#ffd447", "#ff4d59", "#8db4ff", "#ffffff", "#7ee6b1"];
+  const colors = ["#ffd447", "#ff4d59", "#8db4ff", "#ffffff"];
 
   for (let i = 0; i < 55; i++) {
     const piece = document.createElement("i");
@@ -129,7 +130,6 @@ function launchConfetti() {
     piece.style.left = Math.random() * 100 + "%";
     piece.style.background = colors[i % colors.length];
     piece.style.animationDelay = Math.random() * 0.7 + "s";
-    piece.style.animationDuration = (1.8 + Math.random() * 1.4) + "s";
     piece.style.setProperty("--drift", (Math.random() * 150 - 75) + "px");
     layer.append(piece);
   }
@@ -140,8 +140,6 @@ function launchConfetti() {
 
 function render(state) {
   const oldBoard = previousBoard;
-
-  currentState = state;
 
   $("roomLabel").textContent = state.code;
 
@@ -186,14 +184,8 @@ function render(state) {
       const button = document.createElement("button");
       button.className = "slot";
       button.type = "button";
-      button.disabled = !!state.winner ||
-        state.players.length !== 2 ||
-        state.turn !== myPlayer;
-
-      button.setAttribute("aria-label", `Ligne ${row + 1}, colonne ${col + 1}`);
 
       const token = document.createElement("span");
-
       token.className = "token" +
         (value === 1 ? " red-token" :
         value === 2 ? " yellow-token" : "");
@@ -210,7 +202,10 @@ function render(state) {
       button.append(token);
 
       if (row === 0) {
-        button.disabled = button.disabled || state.board[col] !== 0;
+        button.disabled = !!state.winner ||
+          state.players.length !== 2 ||
+          state.turn !== myPlayer ||
+          state.board[col] !== 0;
 
         button.addEventListener("click", () => {
           socket.emit("play", { column: col });
@@ -242,7 +237,6 @@ socket.on("opponent-left", () => {
 
 socket.on("disconnect", () => {
   if (myPlayer) {
-    $("status").textContent =
-      "Connexion perdue. Recharge la page pour revenir.";
+    $("status").textContent = "Connexion perdue. Recharge la page pour revenir.";
   }
 });
