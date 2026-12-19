@@ -10,55 +10,115 @@
 </head>
 <body>
   <main class="app">
-    <header>
+
+    <header class="site-header">
       <div class="eyebrow">✦ LE RENDEZ-VOUS DES JOUEURS ✦</div>
-      <h1 class="welcome-title">BIENVENUE <span>CHEZ LES MOLTES</span></h1>
-      <p class="subtitle">Le Puissance 4 en ligne — que le meilleur gagne !</p>
+
+      <h1 class="welcome-title">
+        BIENVENUE
+        <span>CHEZ LES MOLTES</span>
+      </h1>
+
+      <p class="subtitle">
+        Le Puissance 4 en ligne — que le meilleur gagne !
+      </p>
+
+      <img
+        src="puissance4.webp"
+        alt="Plateau de Puissance 4"
+        class="menu-image"
+      >
     </header>
 
     <section id="lobby" class="panel lobby">
+
       <label for="playerName">Ton pseudo</label>
-      <input id="playerName" maxlength="18" placeholder="Ex. Alex" autocomplete="nickname">
-      <button id="createBtn" class="primary">Créer une partie</button>
-      <div class="separator"><span>OU REJOINDRE</span></div>
+      <input
+        id="playerName"
+        maxlength="18"
+        placeholder="Ex. Alex"
+        autocomplete="nickname"
+      >
+
+      <button id="createBtn" class="primary">
+        Créer une partie
+      </button>
+
+      <div class="separator">
+        <span>OU REJOINDRE</span>
+      </div>
+
       <label for="roomCode">Code du salon</label>
-      <input id="roomCode" maxlength="6" placeholder="ABC123" class="code-input">
-      <button id="joinBtn" class="secondary">Rejoindre le salon</button>
+      <input
+        id="roomCode"
+        maxlength="6"
+        placeholder="ABC123"
+        class="code-input"
+      >
+
+      <button id="joinBtn" class="secondary">
+        Rejoindre le salon
+      </button>
+
       <p id="lobbyMessage" class="message" aria-live="polite"></p>
     </section>
 
     <section id="game" class="panel game hidden">
+
       <div class="room-bar">
         <div>
           <small>SALON</small>
           <strong id="roomLabel">------</strong>
         </div>
-        <button id="copyBtn" class="copy">Copier le code</button>
+
+        <button id="copyBtn" class="copy">
+          Copier le code
+        </button>
       </div>
 
       <div class="players">
         <div id="playerOne" class="player active">
           <i class="disc red"></i>
-          <span><b>Joueur 1</b><small>Rouge</small></span>
+          <span>
+            <b>Joueur 1</b>
+            <small>Rouge</small>
+          </span>
         </div>
+
         <div id="playerTwo" class="player">
           <i class="disc yellow"></i>
-          <span><b>Joueur 2</b><small>Jaune</small></span>
+          <span>
+            <b>Joueur 2</b>
+            <small>Jaune</small>
+          </span>
         </div>
       </div>
 
-      <div id="status" class="status" aria-live="polite">En attente du deuxième joueur…</div>
+      <div id="status" class="status" aria-live="polite">
+        En attente du deuxième joueur…
+      </div>
+
       <div id="board" class="board" aria-label="Plateau de Puissance 4"></div>
 
       <div class="game-actions">
-        <button id="restartBtn" class="secondary">Rejouer</button>
-        <button id="leaveBtn" class="quiet">Quitter</button>
+        <button id="restartBtn" class="secondary">
+          Rejouer
+        </button>
+
+        <button id="leaveBtn" class="quiet">
+          Quitter
+        </button>
       </div>
 
-      <p class="hint">Appuie sur une colonne pour déposer ton jeton.</p>
+      <p class="hint">
+        Appuie sur une colonne pour déposer ton jeton.
+      </p>
     </section>
 
-    <footer>Jouable sur téléphone, tablette et ordinateur.</footer>
+    <footer>
+      Jouable sur téléphone, tablette et ordinateur.
+    </footer>
+
   </main>
 
   <script src="/socket.io/socket.io.js"></script>
