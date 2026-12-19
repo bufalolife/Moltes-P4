@@ -9,8 +9,8 @@ body {
   font-family: Arial, sans-serif;
   color: white;
   background:
-    radial-gradient(circle at top, #263d70 0%, transparent 45%),
-    linear-gradient(135deg, #0b1020, #172746, #101629);
+    radial-gradient(circle at top, #294d91 0%, transparent 45%),
+    linear-gradient(135deg, #080f20, #172746, #101629);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -23,12 +23,15 @@ body {
   text-align: center;
 }
 
+.site-header {
+  animation: fadeIn 1s ease both;
+}
+
 .eyebrow {
   color: #ffd447;
   font-size: 12px;
   letter-spacing: 4px;
   font-weight: bold;
-  animation: fadeIn 1s ease;
 }
 
 .welcome-title {
@@ -47,7 +50,20 @@ body {
 
 .subtitle {
   color: #c6d3ee;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
+}
+
+.menu-image {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  max-height: 260px;
+  object-fit: cover;
+  margin: 20px auto 28px;
+  border-radius: 20px;
+  border: 3px solid #ffd447;
+  box-shadow: 0 0 25px #ffd44755;
+  animation: imageArrive .8s ease both;
 }
 
 .panel {
@@ -320,6 +336,36 @@ footer {
   margin-top: 20px;
 }
 
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+  border-radius: 22px;
+}
+
+.game {
+  position: relative;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  top: -14px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  animation: confettiFall 2.5s ease-in forwards;
+}
+
+@keyframes confettiFall {
+  to {
+    transform: translate(var(--drift), 650px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
 @keyframes tokenFall {
   0% {
     transform: translateY(calc(-1 * var(--fall-distance, 390px))) scale(.85);
@@ -380,6 +426,17 @@ footer {
   }
 }
 
+@keyframes imageArrive {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -407,34 +464,5 @@ footer {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
-  }
-}
-
-.confetti-layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.game {
-  position: relative;
-  overflow: hidden;
-}
-
-.confetti {
-  position: absolute;
-  top: -14px;
-  width: 8px;
-  height: 13px;
-  border-radius: 2px;
-  animation: confettiFall 2.5s ease-in forwards;
-}
-
-@keyframes confettiFall {
-  to {
-    transform: translate(var(--drift), 650px) rotate(720deg);
-    opacity: 0;
   }
 }
