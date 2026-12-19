@@ -262,6 +262,21 @@ button:disabled {
   min-height: 25px;
 }
 
+/* CADRE AVEC LA NOUVELLE PHOTO BLEUE */
+.board-frame {
+  padding: 22px;
+  border-radius: 24px;
+  background-image: url("fond-jeu.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 3px solid #19c9ed;
+  box-shadow:
+    0 0 20px #00d9ff66,
+    0 12px 30px #0007;
+}
+
+/* PLATEAU DE PUISSANCE 4 */
 .board {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -269,8 +284,11 @@ button:disabled {
   padding: clamp(8px, 2vw, 14px);
   border-radius: 20px;
   background: linear-gradient(145deg, #3566b9, #173b7d);
-  box-shadow: inset 0 4px 10px #ffffff35, 0 15px 35px #0005;
+  box-shadow:
+    inset 0 4px 10px #ffffff35,
+    0 15px 35px #0005;
   transition: box-shadow .4s;
+  margin: 0;
 }
 
 .slot {
@@ -461,6 +479,10 @@ footer {
   .menu-image {
     width: 190px;
     height: 190px;
+  }
+
+  .board-frame {
+    padding: 12px;
   }
 }
 
