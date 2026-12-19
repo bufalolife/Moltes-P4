@@ -1,18 +1,19 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101a35">
-  <title>Puissance 4 en ligne</title>
+  <title>Bienvenue chez les Moltes - Puissance 4</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="app">
     <header>
-      <div class="eyebrow">JEU MULTIJOUEUR</div>
-      <h1>Puissance <span>4</span></h1>
-      <p class="subtitle">Aligne quatre jetons pour gagner.</p>
+      <div class="eyebrow">✦ LE RENDEZ-VOUS DES JOUEURS ✦</div>
+      <h1 class="welcome-title">BIENVENUE <span>CHEZ LES MOLTES</span></h1>
+      <p class="subtitle">Le Puissance 4 en ligne — que le meilleur gagne !</p>
     </header>
 
     <section id="lobby" class="panel lobby">
@@ -28,23 +29,38 @@
 
     <section id="game" class="panel game hidden">
       <div class="room-bar">
-        <div><small>SALON</small><strong id="roomLabel">------</strong></div>
+        <div>
+          <small>SALON</small>
+          <strong id="roomLabel">------</strong>
+        </div>
         <button id="copyBtn" class="copy">Copier le code</button>
       </div>
+
       <div class="players">
-        <div id="playerOne" class="player active"><i class="disc red"></i><span><b>Joueur 1</b><small>Rouge</small></span></div>
-        <div id="playerTwo" class="player"><i class="disc yellow"></i><span><b>Joueur 2</b><small>Jaune</small></span></div>
+        <div id="playerOne" class="player active">
+          <i class="disc red"></i>
+          <span><b>Joueur 1</b><small>Rouge</small></span>
+        </div>
+        <div id="playerTwo" class="player">
+          <i class="disc yellow"></i>
+          <span><b>Joueur 2</b><small>Jaune</small></span>
+        </div>
       </div>
+
       <div id="status" class="status" aria-live="polite">En attente du deuxième joueur…</div>
       <div id="board" class="board" aria-label="Plateau de Puissance 4"></div>
+
       <div class="game-actions">
         <button id="restartBtn" class="secondary">Rejouer</button>
         <button id="leaveBtn" class="quiet">Quitter</button>
       </div>
+
       <p class="hint">Appuie sur une colonne pour déposer ton jeton.</p>
     </section>
+
     <footer>Jouable sur téléphone, tablette et ordinateur.</footer>
   </main>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="game.js"></script>
 </body>
