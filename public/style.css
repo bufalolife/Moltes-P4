@@ -47,3 +47,72 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .hint { color: #9eafd1; text-align: center; font-size: 12px; margin: 14px 0 0; }
 footer { color: #8293b7; text-align: center; font-size: 11px; margin: 18px 0 0; }
 @media (max-width: 380px) { .panel { padding: 15px; } .players { gap: 6px; } .player { padding: 8px 6px; gap: 6px; } .disc { width: 17px; height: 17px; } .copy { font-size: 11px; } }
+
+/* Animation du jeton */
+.slot {
+  overflow: hidden;
+  position: relative;
+}
+
+.token.drop-in {
+  animation: tokenDrop 0.5s cubic-bezier(.2,.85,.3,1.25);
+}
+
+@keyframes tokenDrop {
+  0% {
+    transform: translateY(-400%);
+    opacity: .3;
+  }
+  70% {
+    transform: translateY(8%);
+  }
+  85% {
+    transform: translateY(-3%);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Victoire */
+.board.celebrate {
+  animation: victoryGlow .7s infinite alternate;
+}
+
+@keyframes victoryGlow {
+  to {
+    filter: brightness(1.4);
+    transform: scale(1.015);
+    box-shadow: 0 0 30px gold;
+  }
+}
+
+.token.winner-token {
+  animation: winnerPulse .55s infinite alternate;
+}
+
+@keyframes winnerPulse {
+  to {
+    transform: scale(1.15);
+    filter: brightness(1.5);
+  }
+}
+
+/* Confettis */
+.confetti {
+  position: fixed;
+  top: -20px;
+  width: 10px;
+  height: 15px;
+  z-index: 9999;
+  pointer-events: none;
+  animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+  to {
+    transform: translateY(110vh) rotate(760deg);
+    opacity: 0;
+  }
+}
