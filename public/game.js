@@ -8,17 +8,16 @@ const game = $("game");
 const boardEl = $("board");
 
 let myPlayer = 0;
-let previousBoard = null;
-let previousWinner = 0;
+let currentState = null;
 
 function showLobby(message = "") {
   lobby.classList.remove("hidden");
   game.classList.add("hidden");
+
   $("lobbyMessage").textContent = message;
 
   myPlayer = 0;
-  previousBoard = null;
-  previousWinner = 0;
+  currentState = null;
 }
 
 function enterGame(result) {
@@ -28,6 +27,10 @@ function enterGame(result) {
   game.classList.remove("hidden");
 
   $("roomLabel").textContent = result.code;
+
+  if (currentState) {
+    render(currentState);
+  }
 }
 
 function nameValue() {
@@ -35,11 +38,12 @@ function nameValue() {
 }
 
 function createRoom() {
-  $("lobbyMessage").textContent = "";
+  $("lobbyMessage").textContent = "Création du salon...";
 
   socket.emit("create-room", { name: nameValue() }, result => {
-    if (!result.ok) {
-      $("lobbyMessage").textContent = result.error || "Erreur.";
+    if (!result || !result.ok) {
+      $("lobbyMessage").textContent =
+        result?.error || "Impossible de créer le salon.";
       return;
     }
 
@@ -48,14 +52,22 @@ function createRoom() {
 }
 
 function joinRoom() {
-  $("lobbyMessage").textContent = "";
+  const code = $("roomCode").value.trim().toUpperCase();
+
+  if (!code) {
+    $("lobbyMessage").textContent = "Entre le code du salon.";
+    return;
+  }
+
+  $("lobbyMessage").textContent = "Connexion au salon...";
 
   socket.emit("join-room", {
-    code: $("roomCode").value,
+    code,
     name: nameValue()
   }, result => {
-    if (!result.ok) {
-      $("lobbyMessage").textContent = result.error || "Erreur.";
+    if (!result || !result.ok) {
+      $("lobbyMessage").textContent =
+        result?.error || "Impossible de rejoindre le salon.";
       return;
     }
 
@@ -66,27 +78,33 @@ function joinRoom() {
 $("createBtn").addEventListener("click", createRoom);
 $("joinBtn").addEventListener("click", joinRoom);
 
-$("roomCode").addEventListener("input", e => {
-  e.target.value = e.target.value.toUpperCase()
-    .replace(/[^A-Z0-9]/g, "").slice(0, 6);
+$("roomCode").addEventListener("input", event => {
+  event.target.value = event.target.value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 6);
 });
 
-$("roomCode").addEventListener("keydown", e => {
-  if (e.key === "Enter") joinRoom();
+$("roomCode").addEventListener("keydown", event => {
+  if (event.key === "Enter") joinRoom();
+});
+
+$("playerName").addEventListener("keydown", event => {
+  if (event.key === "Enter") createRoom();
 });
 
 $("copyBtn").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText($("roomLabel").textContent);
+  const code = $("roomLabel").textContent;
 
+  try {
+    await navigator.clipboard.writeText(code);
     $("copyBtn").textContent = "Code copié !";
 
     setTimeout(() => {
-      $("copyBtn").textContent = "Copier le code";
+      $("copyBtn").textContent = "COPIER";
     }, 1500);
   } catch {
-    $("copyBtn").textContent =
-      "Code : " + $("roomLabel").textContent;
+    $("copyBtn").textContent = code;
   }
 });
 
@@ -99,87 +117,22 @@ $("leaveBtn").addEventListener("click", () => {
   showLobby();
 });
 
-function getWinningCells(board, player) {
-  const directions = [
-    [0, 1],
-    [1, 0],
-    [1, 1],
-    [1, -1]
-  ];
-
-  for (let row = 0; row < 6; row++) {
-    for (let col = 0; col < 7; col++) {
-      if (board[row * 7 + col] !== player) continue;
-
-      for (const [dr, dc] of directions) {
-        const cells = [];
-
-        for (let k = 0; k < 4; k++) {
-          const r = row + dr * k;
-          const c = col + dc * k;
-
-          if (
-            r < 0 || r >= 6 ||
-            c < 0 || c >= 7 ||
-            board[r * 7 + c] !== player
-          ) break;
-
-          cells.push(r * 7 + c);
-        }
-
-        if (cells.length === 4) return cells;
-      }
-    }
-  }
-
-  return [];
-}
-
-function launchConfetti() {
-  const layer = document.createElement("div");
-  layer.className = "confetti-layer";
-
-  const colors = [
-    "#ffd447",
-    "#ff4d59",
-    "#8db4ff",
-    "#ffffff",
-    "#7ee6b1"
-  ];
-
-  for (let i = 0; i < 55; i++) {
-    const piece = document.createElement("i");
-
-    piece.className = "confetti";
-    piece.style.left = Math.random() * 100 + "%";
-    piece.style.background = colors[i % colors.length];
-    piece.style.animationDelay = Math.random() * 0.7 + "s";
-    piece.style.setProperty(
-      "--drift",
-      (Math.random() * 150 - 75) + "px"
-    );
-
-    layer.append(piece);
-  }
-
-  game.append(layer);
-
-  setTimeout(() => layer.remove(), 3800);
-}
-
 function render(state) {
-  const oldBoard = previousBoard;
+  if (!state) return;
+
+  currentState = state;
 
   $("roomLabel").textContent = state.code;
 
-  const p1 = state.players.find(p => p.number === 1);
-  const p2 = state.players.find(p => p.number === 2);
+  const p1 = state.players.find(player => player.number === 1);
+  const p2 = state.players.find(player => player.number === 2);
 
-  $("playerOne").querySelector("b").textContent =
-    p1 ? p1.name : "En attente…";
+  // CORRECTION : les joueurs utilisent des balises strong dans le HTML.
+  $("playerOne").querySelector("strong").textContent =
+    p1 ? p1.name : "En attente...";
 
-  $("playerTwo").querySelector("b").textContent =
-    p2 ? p2.name : "En attente…";
+  $("playerTwo").querySelector("strong").textContent =
+    p2 ? p2.name : "En attente...";
 
   $("playerOne").classList.toggle(
     "active",
@@ -192,98 +145,76 @@ function render(state) {
   );
 
   if (state.winner === 1) {
-    $("status").textContent =
-      "🔴 " + (p1?.name || "Joueur 1") + " gagne !";
+    $("status").textContent = "🔴 " + (p1?.name || "Joueur 1") + " gagne !";
   } else if (state.winner === 2) {
-    $("status").textContent =
-      "🟡 " + (p2?.name || "Joueur 2") + " gagne !";
+    $("status").textContent = "🟡 " + (p2?.name || "Joueur 2") + " gagne !";
   } else if (state.winner === 3) {
     $("status").textContent = "Match nul !";
   } else if (state.players.length < 2) {
-    $("status").textContent =
-      "En attente du deuxième joueur…";
+    $("status").textContent = "En attente du deuxième joueur...";
+  } else if (state.turn === myPlayer) {
+    $("status").textContent = "À toi de jouer !";
   } else {
-    $("status").textContent = state.turn === myPlayer
-      ? "À toi de jouer !"
-      : "Au tour de " +
-        (state.turn === 1 ? p1?.name : p2?.name);
+    const nextPlayer = state.turn === 1 ? p1 : p2;
+    $("status").textContent =
+      "Au tour de " + (nextPlayer?.name || "l'autre joueur");
   }
-
-  const winningCells =
-    state.winner === 1 || state.winner === 2
-      ? getWinningCells(state.board, state.winner)
-      : [];
-
-  boardEl.classList.toggle(
-    "board-won",
-    winningCells.length > 0
-  );
 
   boardEl.replaceChildren();
 
+  // Affichage des 42 cases du plateau.
   for (let row = 0; row < 6; row++) {
     for (let col = 0; col < 7; col++) {
-      const index = row * 7 + col;
-      const value = state.board[index];
+      const value = state.board[row * 7 + col];
 
       const button = document.createElement("button");
       button.className = "slot";
       button.type = "button";
 
+      button.setAttribute(
+        "aria-label",
+        `Ligne ${row + 1}, colonne ${col + 1}`
+      );
+
+      const canPlay =
+        !state.winner &&
+        state.players.length === 2 &&
+        state.turn === myPlayer;
+
+      // On clique sur la première rangée pour choisir une colonne.
+      button.disabled = !canPlay || row !== 0;
+
       const token = document.createElement("span");
 
-      token.className = "token" +
-        (value === 1 ? " red-token" :
-        value === 2 ? " yellow-token" : "");
+      token.className =
+        "token" +
+        (value === 1
+          ? " red-token"
+          : value === 2
+            ? " yellow-token"
+            : "");
 
-      if (value && oldBoard && oldBoard[index] === 0) {
-        token.classList.add("token-drop");
-
-        token.style.setProperty(
-          "--fall-distance",
-          `${(row + 1) * 65}px`
-        );
-      }
-
-      if (winningCells.includes(index)) {
-        token.classList.add("winning-token");
-      }
-
-      button.append(token);
+      button.appendChild(token);
 
       if (row === 0) {
-        button.disabled =
-          !!state.winner ||
-          state.players.length !== 2 ||
-          state.turn !== myPlayer ||
-          state.board[col] !== 0;
-
         button.addEventListener("click", () => {
+          if (!currentState) return;
+
           socket.emit("play", { column: col });
         });
-      } else {
-        button.disabled = true;
       }
 
-      boardEl.append(button);
+      boardEl.appendChild(button);
     }
   }
-
-  if (
-    state.winner &&
-    !previousWinner &&
-    state.winner !== 3
-  ) {
-    launchConfetti();
-  }
-
-  previousWinner = state.winner;
-  previousBoard = [...state.board];
 }
 
 socket.on("game-state", state => {
-  if (!myPlayer) return;
-  render(state);
+  currentState = state;
+
+  if (myPlayer) {
+    render(state);
+  }
 });
 
 socket.on("opponent-left", () => {
@@ -291,9 +222,20 @@ socket.on("opponent-left", () => {
     "L'autre joueur a quitté le salon.";
 });
 
+socket.on("connect", () => {
+  if (myPlayer) {
+    $("status").textContent = "Connexion rétablie.";
+  }
+});
+
 socket.on("disconnect", () => {
   if (myPlayer) {
     $("status").textContent =
       "Connexion perdue. Recharge la page pour revenir.";
   }
+});
+
+socket.on("connect_error", () => {
+  $("lobbyMessage").textContent =
+    "Impossible de se connecter au serveur. Réessaie.";
 });
