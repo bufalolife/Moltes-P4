@@ -7,30 +7,27 @@
   <title>BIENVENUE CHEZ LES MOLTES</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
+<body>
   <main class="app">
 
+    <!-- MENU D'ACCUEIL -->
     <header class="site-header">
       <div class="eyebrow">LE JEU MULTIJOUEUR</div>
-
       <h1 class="welcome-title">
         BIENVENUE CHEZ
         <span>LES MOLTES</span>
       </h1>
-
-      <p class="subtitle">
-        Défie tes amis au Puissance 4 !
-      </p>
+      <p class="subtitle">Prêt pour une partie de Puissance 4 ?</p>
     </header>
 
-    <img
-      src="puissance4.jpeg"
-      alt="Plateau de Puissance 4"
-      class="menu-image"
-    >
-
     <section id="lobby" class="panel">
+      <img
+        src="puissance4.jpeg"
+        alt="Puissance 4"
+        class="menu-image"
+      >
+
       <label for="playerName">Ton pseudo</label>
       <input
         id="playerName"
@@ -61,7 +58,8 @@
       <p id="lobbyMessage" class="message"></p>
     </section>
 
-    <section id="game" class="panel game hidden">
+    <!-- SALON ET PARTIE -->
+    <section id="game" class="panel hidden">
 
       <div class="room-bar">
         <div>
@@ -69,12 +67,11 @@
           <strong id="roomLabel">------</strong>
         </div>
 
-        <button id="copyBtn" class="copy">
-          COPIER
-        </button>
+        <button id="copyBtn" class="copy">COPIER</button>
       </div>
 
       <div class="players">
+
         <div id="playerOne" class="player">
           <span class="disc red"></span>
           <div>
@@ -90,27 +87,27 @@
             <small>Jaune</small>
           </div>
         </div>
+
       </div>
 
       <div id="status" class="status">
         En attente...
       </div>
 
-      <div id="board" class="board"></div>
+      <!-- PHOTO BLEUE AUTOUR DU PLATEAU -->
+      <div class="board-frame">
+        <div id="board" class="board"></div>
+      </div>
 
       <div class="game-actions">
         <button id="restartBtn" class="primary">
-          REJOUER
+          RECOMMENCER
         </button>
 
         <button id="leaveBtn" class="quiet">
           QUITTER
         </button>
       </div>
-
-      <p class="hint">
-        Aligne 4 jetons pour gagner !
-      </p>
 
     </section>
 
@@ -122,6 +119,5 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="game.js"></script>
-
 </body>
 </html>
